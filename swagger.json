@@ -1,0 +1,165 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Slack Messaging API",
+    "version": "1.0.0",
+    "description": "API for sending, scheduling, retrieving, updating and deleting Slack messages via Express"
+  },
+  "paths": {
+    "/api/channel/{name}": {
+  "get": {
+    "summary": "Find a channel by name",
+    "parameters": [
+      {
+        "name": "name",
+        "in": "path",
+        "required": true,
+        "description": "The Slack channel name (e.g. general, tester-channel)",
+        "schema": { "type": "string", "example": "general" }
+      }
+    ],
+    "responses": {
+      "200": {
+        "description": "Channel found successfully",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean" },
+                "channelId": { "type": "string", "example": "C01234567" }
+              }
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "Channel not found"
+      },
+      "500": {
+        "description": "Server error"
+      }
+    }
+  }
+},
+    "/api/{channel}/send": {
+      "post": {
+        "summary": "Send a message",
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "path",
+            "required": true,
+            "description": "Slack channel ID",
+            "schema": { "type": "string", "example": "C09JG0743QS" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": { "type": "string", "example": "Hello from Swagger 🚀" }
+                },
+                "required": ["text"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Message sent successfully" },
+          "500": { "description": "Error sending message" }
+        }
+      }
+    },
+    "/api/{channel}/sheduled": {
+      "post": {
+        "summary": "Schedule a message",
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": { "type": "string", "example": "Scheduled message" },
+                  "postAt": {
+                    "type": "string",
+                    "example": "2025-10-05T10:00:00Z",
+                    "description": "ISO datetime or Unix timestamp in seconds"
+                  }
+                },
+                "required": ["text", "postAt"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Message scheduled" },
+          "500": { "description": "Error scheduling message" }
+        }
+      }
+    },
+    "/api/{channel}/{ts}": {
+      "get": {
+        "summary": "Retrieve a message by timestamp",
+        "parameters": [
+          { "name": "channel", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "ts", "in": "path", "required": true, "schema": { "type": "string", "example": "1738617020.000200" } }
+        ],
+        "responses": {
+          "200": { "description": "Message retrieved" },
+          "404": { "description": "Message not found" },
+          "500": { "description": "Error retrieving message" }
+        }
+      },
+      "patch": {
+        "summary": "Update a message",
+        "parameters": [
+          { "name": "channel", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "ts", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "newText": { "type": "string", "example": "Updated message ✏️" }
+                },
+                "required": ["newText"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Message updated" },
+          "500": { "description": "Error updating message" }
+        }
+      },
+      "delete": {
+        "summary": "Delete a message",
+        "parameters": [
+          { "name": "channel", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "ts", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Message deleted" },
+          "404": { "description": "Message not found" },
+          "500": { "description": "Error deleting message" }
+        }
+      }
+    }
+  }
+}
